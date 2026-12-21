@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>⚿</text></svg>">
+<title>THE TIDEWATCH ARCHIVE — 24 Rooms · 72 Locks · 24 Relics · 6 Wings · 3 Endings</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#e8c476;--ink:#0b1220;--panel:#141e33;--panel2:#1b2947;--txt:#e9eefb;--mut:#9fb0d0;--good:#5ee0a0;--bad:#ff7a7a;--acc:#57c8e8}
+body{background:radial-gradient(1200px 700px at 50% -10%,#22365e,#070d1a 70%);color:var(--txt);font-family:Georgia,'Times New Roman',serif;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:14px;padding:8px 16px;background:linear-gradient(90deg,#0d1730,#18294d,#0d1730);border-bottom:2px solid var(--gold)}
+header h1{font-size:21px;letter-spacing:2px;color:var(--gold);white-space:nowrap}
+header .spec{font-size:11.5px;white-space:nowrap;color:var(--mut);letter-spacing:1px}
+.hud{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px}
+.chip{background:var(--panel2);border:1px solid #35507f;border-radius:8px;padding:5px 10px;white-space:nowrap}
+.chip b{color:var(--gold)}
+.hbtn{background:#24365c;color:var(--txt);border:1px solid #46639c;border-radius:8px;padding:6px 12px;font-size:13px}
+.hbtn:hover{background:#2e467a}
+#tidewrap{height:8px;background:#0a1428;position:relative}
+#tide{height:100%;width:0%;background:linear-gradient(90deg,#1e7fa8,#57c8e8,#aee9ff);transition:width 1s linear}
+#tidelabel{position:absolute;right:10px;top:-1px;font-size:10px;color:#cfeaff;letter-spacing:1px}
+main{display:grid;grid-template-columns:196px 1fr 348px;gap:10px;padding:10px 12px;max-width:1440px;margin:0 auto}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #35507f;border-radius:12px;padding:10px}
+.card h2{font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+#map{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.node{aspect-ratio:1;border-radius:8px;border:1px solid #3a578c;background:#101b31;color:var(--mut);font-size:13px;position:relative}
+.node.cur{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px #e8c47666}
+.node.done{background:#173d2c;color:var(--good);border-color:#2c7a55}
+.node.locked{opacity:.38}
+.node:disabled{cursor:default}
+.winglabel{grid-column:1/-1;font-size:10.5px;letter-spacing:1.5px;color:var(--mut);margin-top:4px;text-transform:uppercase}
+#feats{font-size:12px;color:var(--mut);line-height:1.5;margin-top:8px}
+#feats b{color:var(--gold)}
+#journal{margin-top:8px;font-size:11.5px;color:#c6d4f2;line-height:1.55;max-height:150px;overflow:hidden}
+#journal div{border-left:2px solid #35507f;padding-left:6px;margin-bottom:3px}
+/* scene */
+#scene{position:relative;border-radius:14px;overflow:hidden;border:2px solid #46639c;min-height:520px;background:linear-gradient(180deg,hsl(var(--hue) 45% 16%),hsl(var(--hue) 50% 9%) 70%)}
+#scene .arch{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:250px;height:330px;border:6px solid hsl(var(--hue) 40% 32%);border-bottom:none;border-radius:130px 130px 0 0;background:linear-gradient(180deg,#0a1a38,#123a5e 60%,#1a5a7a);overflow:hidden}
+#scene .moon{position:absolute;right:34px;top:30px;width:44px;height:44px;border-radius:50%;background:#f4ead0;box-shadow:0 0 34px #f4ead0aa}
+#scene .sea{position:absolute;left:0;right:0;bottom:0;height:74px;background:repeating-linear-gradient(178deg,#1a6a96 0 6px,#124e73 6px 12px);opacity:.85}
+#scene .shelf{position:absolute;top:70px;width:118px;height:340px;background:repeating-linear-gradient(180deg,#2a1d12 0 10px,#3d2a18 10px 14px,transparent 14px 58px),linear-gradient(90deg,#241809,#33220f);border:3px solid #17100a;border-radius:6px}
+#scene .shelf::after{content:"";position:absolute;inset:14px 8px;background:repeating-linear-gradient(90deg,#7a3b2e 0 9px,#2e5a7a 9px 18px,#7a6a2e 18px 27px,#3b6a4a 27px 36px,#5a2e6a 36px 45px);opacity:.75}
+#shelfL{left:22px}#shelfR{right:150px}
+#medallion{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;border:4px solid var(--gold);background:radial-gradient(circle at 40% 35%,hsl(var(--hue) 60% 38%),hsl(var(--hue) 55% 16%));display:flex;align-items:center;justify-content:center;font-size:62px;color:#ffe9b0;text-shadow:0 0 22px #e8c476;box-shadow:0 0 40px #0009,inset 0 0 30px #0008}
+#roomtitle{position:absolute;left:0;right:0;top:14px;text-align:center;z-index:3}
+#roomtitle .rn{font-size:12px;letter-spacing:3px;color:var(--mut)}
+#roomtitle .rt{font-size:27px;letter-spacing:2px;color:#fff;text-shadow:0 2px 12px #000}
+#keeper{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:min(560px,86%);background:#0b1428dd;border:1px solid var(--gold);border-radius:10px;padding:8px 14px;font-style:italic;font-size:14.5px;text-align:center;z-index:3}
+#keeper b{color:var(--gold);font-style:normal}
+#plaque{position:absolute;left:26px;bottom:22px;background:linear-gradient(180deg,#4a3a1c,#33270f);border:2px solid var(--gold);border-radius:10px;padding:9px 14px;font-size:17px;letter-spacing:2px;z-index:3;box-shadow:0 6px 18px #000a}
+#plaque small{display:block;font-size:10px;letter-spacing:2px;color:#d8c28a}
+#frieze{position:absolute;left:50%;transform:translateX(-50%);top:372px;background:#0b1428cc;border:1px solid #57c8e8;border-radius:20px;padding:5px 18px;font-size:21px;letter-spacing:10px;color:#aee9ff;z-index:3}
+#frieze small{font-size:9.5px;letter-spacing:2px;color:var(--mut);vertical-align:middle}
+#door{position:absolute;right:24px;top:64px;width:104px;height:330px;background:linear-gradient(90deg,#3a2a16,#54401f,#3a2a16);border:4px solid #1c130a;border-radius:52px 52px 6px 6px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#door .dl{width:40px;height:40px;border-radius:50%;border:3px solid #8a6f3a;background:#241a0d;display:flex;align-items:center;justify-content:center;font-size:19px;color:#c8a85e}
+#door .dl.open{border-color:var(--good);color:var(--good);box-shadow:0 0 16px #5ee0a088}
+#door.open{background:linear-gradient(90deg,#ffe9b0,#fff6da,#ffe9b0)}
+#hotspot{position:absolute;left:166px;bottom:152px;z-index:4;background:#0b1428e6;border:2px solid var(--acc);color:#dff4ff;border-radius:12px;padding:8px 12px;font-size:14px;animation:pulse 1.6s infinite}
+#hotspot:disabled{animation:none;opacity:.55;border-color:#35507f}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #57c8e866}50%{box-shadow:0 0 0 10px #57c8e800}}
+#msg{position:absolute;left:50%;transform:translateX(-50%);bottom:170px;z-index:5;background:#0b1428ee;border:1px solid var(--gold);color:#ffe9b0;border-radius:10px;padding:7px 16px;font-size:15px;display:none;max-width:90%;text-align:center}
+.floor{position:absolute;left:0;right:0;bottom:0;height:64px;background:repeating-linear-gradient(90deg,hsl(var(--hue) 35% 13%) 0 70px,hsl(var(--hue) 35% 9%) 70px 140px);border-top:3px solid hsl(var(--hue) 40% 26%)}
+/* locks panel */
+.lock{border:1px solid #3a578c;border-radius:10px;padding:9px 11px;margin-bottom:9px;background:#101b31}
+.lock.open{border-color:#2c7a55;background:#12291f}
+.lock h3{font-size:14.5px;letter-spacing:1px;display:flex;justify-content:space-between}
+.lock h3 span{color:var(--gold)}
+.lock.open h3 span{color:var(--good)}
+.lock p{font-size:12.5px;color:var(--mut);margin:4px 0 7px;line-height:1.45}
+#codeview{font-size:26px;letter-spacing:12px;text-align:center;background:#070d1a;border:1px inset #35507f;border-radius:8px;padding:4px;color:#aee9ff;min-height:44px}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
+.keypad button,.runes button{background:#24365c;color:#fff;border:1px solid #46639c;border-radius:8px;padding:8px 0;font-size:16px}
+.keypad button:hover,.runes button:hover{background:#31508a}
+.runes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.runes button{font-size:20px;padding:7px 0}
+.runes button.lit{background:#7a5c14;border-color:var(--gold);color:#ffe9b0}
+.bigbtn{width:100%;background:linear-gradient(180deg,#8a6a24,#6a5016);color:#fff6da;border:1px solid var(--gold);border-radius:10px;padding:11px;font-size:16px;letter-spacing:1px}
+.bigbtn:disabled{opacity:.4;cursor:default}
+.ghostbtn{width:100%;background:#24365c;color:var(--txt);border:1px solid #46639c;border-radius:10px;padding:9px;font-size:14px;margin-top:7px}
+#invbar{max-width:1440px;margin:0 auto;padding:0 12px 12px}
+#inv{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.slot{width:44px;height:44px;border:1px solid #35507f;border-radius:9px;background:#101b31;display:flex;align-items:center;justify-content:center;font-size:21px;color:#ffe9b0}
+.slot.empty{color:#2c3d5f}
+#inv .lab{font-size:12px;letter-spacing:2px;color:var(--gold);margin-right:4px}
+/* overlays */
+.overlay{position:fixed;inset:0;background:#050a16d9;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.sheet{max-width:680px;width:100%;background:linear-gradient(180deg,#1c2c50,#101b31);border:2px solid var(--gold);border-radius:16px;padding:30px 36px;text-align:center;box-shadow:0 30px 80px #000}
+.sheet h1{font-size:38px;letter-spacing:3px;color:var(--gold);line-height:1.15}
+.sheet .spec{color:var(--acc);letter-spacing:2px;margin:10px 0;font-size:15px}
+.sheet p{color:#d5e0f6;line-height:1.65;font-size:15.5px;margin:10px 0;text-align:left}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.sheet .col{background:#0d1730;border:1px solid #35507f;border-radius:10px;padding:10px;font-size:13px;line-height:1.5;color:var(--mut)}
+.sheet .col b{color:var(--gold);display:block;font-size:22px;margin-bottom:3px}
+.hidden{display:none!important}
+.stars{font-size:40px;color:var(--gold);letter-spacing:8px}
+@media(max-width:980px){main{grid-template-columns:1fr}#scene{min-height:480px}header h1{font-size:16px}header .spec{display:none}}
+</style></head><body>
+<header>
+  <h1>🔑 THE TIDEWATCH ARCHIVE</h1>
+  <div class="spec">24 ROOMS · 72 LOCKS · 24 RELICS · 6 WINGS · 3 ENDINGS</div>
+  <div class="hud">
+    <span class="chip">Room <b id="h-room">1/24</b></span>
+    <span class="chip">Locks <b id="h-locks">0/72</b></span>
+    <span class="chip">Score <b id="h-score">0</b></span>
+    <span class="chip">⏱ <b id="h-time">00:00</b></span>
+    <button class="hbtn" id="btn-pause">Pause</button>
+    <button class="hbtn" id="btn-restart">Restart</button>
+  </div>
+</header>
+<div id="tidewrap"><div id="tide"></div><span id="tidelabel">🌊 THE TIDE RISES — ESCAPE BEFORE IT FILLS THE ARCHIVE (45:00)</span></div>
+<main>
+  <aside class="card"><h2>🗺 Archive Map</h2><div id="map"></div>
+    <div id="feats"></div><h2 style="margin-top:10px">📜 Journal</h2><div id="journal"></div></aside>
+  <section id="scene"></section>
+  <aside class="card"><h2>🔐 The Three Locks</h2><div id="locks"></div>
+    <button class="bigbtn" id="btn-next" disabled>Open the door →</button>
+    <button class="ghostbtn" id="btn-hint">💡 Ask the Keeper for a hint (−50)</button>
+    <p style="font-size:12px;color:var(--mut);margin-top:9px;line-height:1.55">Every clue is in plain sight in the room: count the plaque, read the frieze left→right, search the glowing spot for the relic. Keys: <b>0–9</b> type the code, <b>H</b> hint, <b>N</b> next room.</p>
+  </aside>
+</main>
+<div id="invbar"><div class="card" style="padding:8px 12px"><div id="inv"></div></div></div>
+
+<div class="overlay" id="ov-start"><div class="sheet">
+  <h1>THE TIDEWATCH<br>ARCHIVE</h1>
+  <div class="spec">24 ROOMS · 72 LOCKS · 24 RELICS · 6 WINGS · 3 ENDINGS</div>
+  <p>The clockwork lighthouse-archive is flooding. You are the night archivist, locked in at the bottom with the tide rising behind you. Climb through <b>six wings</b> — Drowned Stacks, Brass Orrery, Moth Conservatory, Salt Chapel, Gear Loft and the Lantern Crown — and reach the lamp before the water does.</p>
+  <div class="cols">
+    <div class="col"><b>① Count</b>Every door has a keypad. Its 3-digit code is carved on the brass plaque in the room — count moons, stars and spades.</div>
+    <div class="col"><b>② Read</b>A rune frieze above the floor shows a 4-rune order. Tap the dial runes in that exact order.</div>
+    <div class="col"><b>③ Search</b>One relic hides in each room at the glowing spot. Find it, then fit it into the relic lock.</div>
+  </div>
+  <p>Open all <b>3 locks</b> to pass each of the <b>24 rooms</b>. Hints cost 50, wrong tries cost 10. Finish with no hints, or fast, for a rarer ending. The tide fills the archive in 45 minutes.</p>
+  <button class="bigbtn" id="btn-start" style="font-size:19px;padding:14px">🔑 Begin the escape</button>
+</div></div>
+
+<div class="overlay hidden" id="ov-end"><div class="sheet" id="end-sheet"></div></div>
+<div class="overlay hidden" id="ov-pause"><div class="sheet">
+  <h1 style="font-size:30px">⏸ The tide holds its breath</h1>
+  <p style="text-align:center">Paused. The water waits with you.</p>
+  <button class="bigbtn" id="btn-resume">Resume</button></div></div>
+
+<script>
+"use strict";
+const WINGS=[["Drowned Stacks",210],["Brass Orrery",36],["Moth Conservatory",130],["Salt Chapel",190],["Gear Loft",18],["Lantern Crown",265]];
+const ROOMS=[
+["Floodgate Antechamber","⚓","Rusty Tide-Key","Mind the puddles, archivist. They remember feet."],
+["Catalogue of Wrecks","🗂","Brass Catalogue Card","Every wreck here was once a door someone trusted."],
+["The Sunken Index","☰","Pearl Index Tab","The index drowned first. It still points upward."],
+["Bottle Room","🍾","Message in a Bottle","Forty years of messages. All of them say: hurry."],
+["Orrery Hall","☉","Copper Planet","The planets turn whether you watch or not."],
+["Comet Stair","☄","Comet Shard","Catch it gently. It has travelled far to be a key."],
+["Eclipse Alcove","☾","Eclipse Lens","Look through it and the locks look back."],
+["Pendulum Gallery","◐","Pendulum Bob","Tick. Tock. The tide keeps the same time."],
+["Moth Nursery","🦋","Silk Cocoon","Shh. They dream in dust and lamplight."],
+["Moonflower Vault","❀","Moonflower Petal","It blooms only for people who are leaving."],
+["Chrysalis Corridor","◍","Amber Chrysalis","Something in there is also trying to get out."],
+["Wing Atlas Room","✦","Moth-Wing Atlas","Four hundred wings, none of them yours. Yet."],
+["Salt Chapel Nave","✝","Salt Candle","Light it and the damp forgets your name."],
+["Tide Psalter","♫","Tide Psalter","Sing the low notes. The water hums along."],
+["Reliquary of Nets","🕸","Silver Net Hook","We caught a storm in this once. It got away."],
+["Baptistry of Rain","☂","Rain Chalice","It is always raining in here. Only in here."],
+["Gear Loft Landing","⚙","Loft Gear","Mind your fingers. The loft minds nothing."],
+["Boiler of Bells","🔔","Boiler Bell","Ring it and every door in the archive listens."],
+["Chain Hoist Chamber","⛓","Hoist Chain Link","Heavy things rise here. So will you."],
+["Escapement Room","◔","Escapement Wheel","The heart of the clock. It beats for the tide."],
+["Lantern Crown Base","🕯","Crown Wick","Almost light. Almost air. Keep climbing."],
+["Keeper's Observatory","🔭","Star Chart","I charted your escape years ago. No pressure."],
+["The Ninth Bell","⑨","Ninth Bell Clapper","Eight bells for the hours. The ninth is for you."],
+["Lamp Room","✺","The First Flame","There it is, archivist. Light it and go home."]];
+const RUNES=["☾","★","♠","♞","♜","❖"];
+const FEATS=[["first","First Lock"],["room1","First Door"],["wing1","Wing Climber"],["half","Halfway Up"],["norelic","Relic Hunter"],["nohint5","Five Clean Rooms"],["locks36","36 Locks"],["wing3","Three Wings"],["rooms18","18 Rooms"],["locks60","60 Locks"],["allrelics","All 24 Relics"],["escape","The Escape"],["dawn","Dawn Keeper"],["swift","Tide Runner"],["archivist","True Archivist"]];
+let S;
+function roomData(i){
+  const a=(i*3+4)%9+1,b=(i*5+2)%9+1,c=(i*7+6)%9+1;
+  const seq=[0,1,2,3].map(k=>RUNES[(i*2+k* (k%2?2:1)+ (k===3?3:0))%6]);
+  // guarantee distinct-ish readable sequence
+  const uniq=[];for(const r of seq)if(!uniq.includes(r))uniq.push(r);
+  for(const r of RUNES){if(uniq.length>=4)break;if(!uniq.includes(r))uniq.push(r);}
+  return {code:""+a+b+c,counts:[a,b,c],seq:uniq.slice(0,4),wing:Math.floor(i/4)};
+}
+function fresh(){return{room:0,maxUnlocked:0,locks:ROOMS.map(()=>({k:false,d:false,r:false,got:false,done:false})),
+ score:0,hints:0,wrongs:0,elapsed:0,started:false,paused:false,over:false,entry:"",dial:[],feats:new Set(),cleanRooms:0,roomHinted:false,log:[]};}
+S=fresh();
+const $=id=>document.getElementById(id);
+function log(t){S.log.unshift(t);S.log=S.log.slice(0,7);}
+function feat(id){if(!S.feats.has(id)){S.feats.add(id);const f=FEATS.find(x=>x[0]===id);if(f)log("🏅 Feat: "+f[1]);}}
+function locksOpen(){return S.locks.reduce((n,l)=>n+(l.k?1:0)+(l.d?1:0)+(l.r?1:0),0);}
+function roomsDone(){return S.locks.filter(l=>l.done).length;}
+function msg(t){const m=$("msg");if(m){m.textContent=t;m.style.display="block";clearTimeout(msg._t);msg._t=setTimeout(()=>m.style.display="none",2600);}}
+function addScore(n){S.score=Math.max(0,S.score+n);}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+
+function render(){
+  const i=S.room,[name,glyph,item,line]=ROOMS[i],d=roomData(i),L=S.locks[i];
+  const hue=WINGS[d.wing][1];
+  $("h-room").textContent=(i+1)+"/24";$("h-locks").textContent=locksOpen()+"/72";
+  $("h-score").textContent=S.score;$("h-time").textContent=fmt(S.elapsed);
+  $("tide").style.width=Math.min(100,S.elapsed/2700*100)+"%";
+  // map
+  let mh="";ROOMS.forEach((r,j)=>{
+    if(j%4===0)mh+=`<div class="winglabel">${WINGS[j/4][0]}</div>`;
+    const cls=j===i?"cur":S.locks[j].done?"done":j>S.maxUnlocked?"locked":"";
+    mh+=`<button class="node ${cls}" data-room="${j}" ${j>S.maxUnlocked?"disabled":""} title="${r[0]}">${S.locks[j].done?"✓":j+1}</button>`;});
+  $("map").innerHTML=mh;
+  document.querySelectorAll(".node").forEach(n=>n.onclick=()=>{S.room=+n.dataset.room;S.entry="";S.dial=[];render();});
+  $("feats").innerHTML=`🏅 <b>${S.feats.size}/${FEATS.length}</b> feats · <b>${S.locks.filter(l=>l.got).length}/24</b> relics · <b>${S.hints}</b> hints<br>`+
+    FEATS.filter(f=>S.feats.has(f[0])).map(f=>f[1]).join(" · ");
+  $("journal").innerHTML=S.log.map(t=>`<div>${t}</div>`).join("")||"<div>The journal is dry. For now.</div>";
+  // scene
+  const allOpen=L.k&&L.d&&L.r;
+  $("scene").style.setProperty("--hue",hue);
+  $("scene").innerHTML=`
+   <div class="arch"><div class="moon"></div><div class="sea"></div></div>
+   <div class="shelf" id="shelfL"></div><div class="shelf" id="shelfR"></div>
+   <div id="roomtitle"><div class="rn">ROOM ${i+1} OF 24 · ${WINGS[d.wing][0].toUpperCase()}</div><div class="rt">${name}</div></div>
+   <div id="medallion">${glyph}</div>
+   <div id="frieze"><small>FRIEZE&nbsp;</small>${d.seq.join(" ")}</div>
+   <div id="door" class="${allOpen?"open":""}">
+     <div class="dl ${L.k?"open":""}">${L.k?"✓":"⌨"}</div>
+     <div class="dl ${L.d?"open":""}">${L.d?"✓":"◎"}</div>
+     <div class="dl ${L.r?"open":""}">${L.r?"✓":"🔑"}</div>
+   </div>
+   <button id="hotspot" ${L.got?"disabled":""}>${L.got?"✓ Searched — "+item:"✦ Search the "+["shelves","desk","alcove","crates"][i%4]}</button>
+   <div id="plaque"><small>BRASS PLAQUE — COUNT</small>☾×${d.counts[0]}&nbsp; ★×${d.counts[1]}&nbsp; ♠×${d.counts[2]}</div>
+   <div id="keeper"><b>The Keeper:</b> “${line}”</div>
+   <div id="msg"></div><div class="floor"></div>`;
+  $("hotspot").onclick=collect;
+  // locks panel
+  $("locks").innerHTML=`
+   <div class="lock ${L.k?"open":""}"><h3>⌨ Keypad Lock <span>${L.k?"OPEN ✓":"+100"}</span></h3>
+     <p>Count the brass plaque: moons, then stars, then spades. Type the 3 digits.</p>
+     <div id="codeview">${L.k?d.code:(S.entry+"···").slice(0,3)}</div>
+     <div class="keypad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-digit="${n}" ${L.k?"disabled":""}>${n}</button>`).join("")}</div></div>
+   <div class="lock ${L.d?"open":""}"><h3>◎ Rune Dial <span>${L.d?"OPEN ✓":"+100"}</span></h3>
+     <p>Tap the runes in the frieze order, left to right. ${L.d?"":`Progress: ${S.dial.length}/4`}</p>
+     <div class="runes">${RUNES.map(r=>`<button data-rune="${r}" class="${S.dial.includes(r)?"lit":""}" ${L.d?"disabled":""}>${r}</button>`).join("")}</div></div>
+   <div class="lock ${L.r?"open":""}"><h3>🔑 Relic Lock <span>${L.r?"OPEN ✓":"+150"}</span></h3>
+     <p>${L.r?"The "+item+" sits in its socket, humming.":L.got?"You hold the <b>"+item+"</b>. Fit it into the socket.":"The socket is shaped like something hidden in this room. Search the glowing spot."}</p>
+     <button class="bigbtn" id="btn-use" ${(!L.got||L.r)?"disabled":""}>Fit the ${item} into the lock</button></div>`;
+  document.querySelectorAll("[data-digit]").forEach(b=>b.onclick=()=>digit(b.dataset.digit));
+  document.querySelectorAll("[data-rune]").forEach(b=>b.onclick=()=>rune(b.dataset.rune));
+  const u=$("btn-use");if(u)u.onclick=useRelic;
+  const nxt=$("btn-next");
+  nxt.disabled=!allOpen;
+  nxt.textContent=allOpen?(i===23?"✺ Light the lamp and escape!":"Open the door → Room "+(i+2)):"Open all 3 locks to pass ("+((L.k?1:0)+(L.d?1:0)+(L.r?1:0))+"/3)";
+  // inventory
+  $("inv").innerHTML=`<span class="lab">🎒 RELICS ${S.locks.filter(l=>l.got).length}/24</span>`+
+    ROOMS.map((r,j)=>`<div class="slot ${S.locks[j].got?"":"empty"}" title="${S.locks[j].got?r[2]:"not found yet"}">${S.locks[j].got?r[1]:"·"}</div>`).join("");
+}
+function checkRoomDone(){
+  const i=S.room,L=S.locks[i];
+  if(L.k&&L.d&&L.r&&!L.done){L.done=true;addScore(200);
+    if(!S.roomHinted){S.cleanRooms++;if(S.cleanRooms>=5)feat("nohint5");}
+    log(`🚪 Room ${i+1} open — ${ROOMS[i][0]} (+200)`);
+    if(i===0){feat("room1");}
+    if((i+1)%4===0)feat(i===3?"wing1":i===11?"wing3":"wing1");
+    if(roomsDone()>=12)feat("half");if(roomsDone()>=18)feat("rooms18");
+    if(locksOpen()>=36)feat("locks36");if(locksOpen()>=60)feat("locks60");
+    S.maxUnlocked=Math.max(S.maxUnlocked,Math.min(23,i+1));
+    msg("🚪 All three locks open! The door swings wide (+200)");beep(880,.18);setTimeout(()=>beep(1174,.22),140);
+  }
+}
+function digit(n){
+  const i=S.room,L=S.locks[i];if(L.k||S.over)return;
+  S.entry=(S.entry+n).slice(0,3);beep(520+ +n*30,.06);
+  if(S.entry.length===3){
+    if(S.entry===roomData(i).code){L.k=true;addScore(100);feat("first");log(`⌨ Keypad open in room ${i+1} (+100)`);msg("⌨ Click! The keypad lock opens (+100)");beep(990,.15);}
+    else{S.wrongs++;addScore(-10);msg("✗ The keypad buzzes. Count the plaque again (−10)");beep(160,.2);S.entry="";}
+  }
+  checkRoomDone();render();
+}
+function rune(r){
+  const i=S.room,L=S.locks[i];if(L.d||S.over)return;
+  const seq=roomData(i).seq;
+  if(r===seq[S.dial.length]){S.dial.push(r);beep(660+S.dial.length*90,.09);
+    if(S.dial.length===4){L.d=true;addScore(100);feat("first");log(`◎ Rune dial open in room ${i+1} (+100)`);msg("◎ The dial turns with a deep stone groan (+100)");beep(990,.16);}
+  }else{S.wrongs++;addScore(-10);S.dial=[];msg("✗ Wrong rune — the dial resets. Read the frieze left→right (−10)");beep(150,.2);}
+  checkRoomDone();render();
+}
+function collect(){
+  const i=S.room,L=S.locks[i];if(L.got||S.over)return;
+  L.got=true;addScore(50);feat("norelic");
+  if(S.locks.every(l=>l.got))feat("allrelics");
+  log(`✦ Found the ${ROOMS[i][2]} (+50)`);msg(`✦ You found the ${ROOMS[i][2]}! (+50)`);beep(1320,.14);render();
+}
+function useRelic(){
+  const i=S.room,L=S.locks[i];if(!L.got||L.r||S.over)return;
+  L.r=true;addScore(100);feat("first");log(`🔑 Relic lock open in room ${i+1} (+100)`);
+  msg(`🔑 The ${ROOMS[i][2]} fits perfectly (+100)`);beep(1046,.16);checkRoomDone();render();
+}
+function hint(){
+  if(S.over)return;const i=S.room,L=S.locks[i],d=roomData(i);
+  S.hints++;S.roomHinted=true;addScore(-50);
+  let t;
+  if(!L.k)t=`Keeper: “The plaque reads ☾×${d.counts[0]} ★×${d.counts[1]} ♠×${d.counts[2]} — so the code is ${d.code}.”`;
+  else if(!L.d)t=`Keeper: “The frieze order is ${d.seq.join(" → ")}. Tap them in that order.”`;
+  else if(!L.got)t=`Keeper: “Search the glowing spot — the ${ROOMS[i][2]} is there.”`;
+  else if(!L.r)t=`Keeper: “Fit the ${ROOMS[i][2]} into the relic lock.”`;
+  else t="Keeper: “The door is open, archivist. Walk through.”";
+  log("💡 "+t);render();msg(t);
+}
+function nextRoom(){
+  const i=S.room,L=S.locks[i];if(!(L.k&&L.d&&L.r))return;
+  if(i===23){win();return;}
+  S.room=i+1;S.entry="";S.dial=[];S.roomHinted=false;beep(740,.12);render();
+  msg(`Room ${S.room+1}: ${ROOMS[S.room][0]}`);
+}
+function ending(){
+  if(S.hints===0)return["🌅 DAWN KEEPER","dawn","You never asked for help. The Keeper bows as the lamp flares and the tide, embarrassed, retreats. Your name goes on the brass plaque by the door."];
+  if(S.elapsed<=1500)return["🌊 TIDE RUNNER","swift","You outran the water room by room and lit the lamp with dry shoes. The archive will tell this story to every new archivist."];
+  return["📚 TRUE ARCHIVIST","archivist","Wet, breathless and carrying twenty-four relics, you light the lamp. Every lock you opened is now an entry in the catalogue — under your name."];
+}
+function win(){
+  S.over=true;feat("escape");const[e,id,txt]=ending();feat(id);
+  const stars=S.hints===0?3:S.hints<=6?2:1;
+  const bonus=Math.max(0,2700-S.elapsed);addScore(Math.floor(bonus/3));
+  $("end-sheet").innerHTML=`<h1 style="font-size:32px">✺ YOU ESCAPED!</h1>
+   <div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+   <div class="spec">${e}</div><p>${txt}</p>
+   <div class="cols">
+     <div class="col"><b>${S.score}</b>Final score (incl. time bonus)</div>
+     <div class="col"><b>${fmt(S.elapsed)}</b>Escape time · ${S.hints} hints · ${S.wrongs} wrong tries</div>
+     <div class="col"><b>${locksOpen()}/72</b>Locks opened · ${S.locks.filter(l=>l.got).length}/24 relics · ${S.feats.size}/${FEATS.length} feats</div>
+   </div>
+   <button class="bigbtn" onclick="location.reload()">↻ Escape again</button>`;
+  $("ov-end").classList.remove("hidden");render();
+}
+function lose(){
+  S.over=true;
+  $("end-sheet").innerHTML=`<h1 style="font-size:32px">🌊 THE TIDE ARRIVED</h1>
+   <div class="spec">THE ARCHIVE SLEEPS UNDERWATER — FOR NOW</div>
+   <p>The water reached the lamp before you did. You opened <b>${locksOpen()}/72 locks</b> across <b>${roomsDone()}/24 rooms</b> and scored <b>${S.score}</b>. The Keeper, who is somehow already dry, hands you a towel and points at the first door.</p>
+   <button class="bigbtn" onclick="location.reload()">↻ Try the escape again</button>`;
+  $("ov-end").classList.remove("hidden");
+}
+let AC=null;function beep(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+setInterval(()=>{if(S.started&&!S.paused&&!S.over){S.elapsed++;
+  if(S.elapsed>=2700){lose();}
+  $("h-time").textContent=fmt(S.elapsed);$("tide").style.width=Math.min(100,S.elapsed/2700*100)+"%";}},1000);
+$("btn-start").onclick=()=>{S.started=true;$("ov-start").classList.add("hidden");log("🔑 The escape begins. The tide is rising.");render();};
+$("btn-next").onclick=nextRoom;
+$("btn-hint").onclick=hint;
+$("btn-pause").onclick=()=>{if(!S.started||S.over)return;S.paused=true;$("ov-pause").classList.remove("hidden");};
+$("btn-resume").onclick=()=>{S.paused=false;$("ov-pause").classList.add("hidden");};
+$("btn-restart").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(!S.started||S.paused||S.over)return;
+  if(/^[0-9]$/.test(e.key))digit(e.key);
+  else if(e.key==="h"||e.key==="H")hint();
+  else if(e.key==="n"||e.key==="N")nextRoom();
+});
+// deterministic screenshot states
+const shot=new URLSearchParams(location.search).get("shot");
+if(shot){
+  S.started=true;$("ov-start").classList.add("hidden");
+  const solve=(j,parts)=>{const L=S.locks[j];L.got=true;if(parts.includes("k"))L.k=true;if(parts.includes("d"))L.d=true;if(parts.includes("r"))L.r=true;
+    if(L.k&&L.d&&L.r)L.done=true;};
+  if(shot==="play"){for(let j=0;j<6;j++)solve(j,"kdr");solve(6,"k");S.room=6;S.maxUnlocked=6;S.score=2450;S.elapsed=754;S.entry="";S.dial=[roomData(6).seq[0]];
+    log("🚪 Room 6 open — Comet Stair (+200)");log("⌨ Keypad open in room 7 (+100)");feat("first");feat("room1");feat("wing1");}
+  if(shot==="locks"){for(let j=0;j<12;j++)solve(j,"kdr");solve(12,"");S.room=12;S.maxUnlocked=12;S.score=5210;S.elapsed=1405;
+    log("🚪 Room 12 open — Wing Atlas Room (+200)");feat("first");feat("room1");feat("wing1");feat("half");}
+  if(shot==="end"){for(let j=0;j<24;j++)solve(j,"kdr");S.room=23;S.maxUnlocked=23;S.score=8300;S.elapsed=1680;S.hints=2;
+    feat("first");feat("escape");win();}
+  if(shot==="start"){$("ov-start").classList.remove("hidden");S.started=false;}
+}
+render();
+window.__game={get S(){return S;},roomData,locksOpen,roomsDone};
+</script></body></html>
