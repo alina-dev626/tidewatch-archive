@@ -129,7 +129,7 @@ main{display:grid;grid-template-columns:196px 1fr 348px;gap:10px;padding:10px 12
     <div class="col"><b>② Read</b>A rune frieze above the floor shows a 4-rune order. Tap the dial runes in that exact order.</div>
     <div class="col"><b>③ Search</b>One relic hides in each room at the glowing spot. Find it, then fit it into the relic lock.</div>
   </div>
-  <p>Open all <b>3 locks</b> to pass each of the <b>24 rooms</b>. Hints cost 50, wrong tries cost 10. Finish with no hints, or fast, for a rarer ending. The tide fills the archive in 45 minutes.</p>
+  <p>Open all <b>3 locks</b> to pass each of the <b>24 rooms</b>. Hints cost 50, wrong tries cost 10. Finish with no hints for the rarest ending (Dawn Keeper), or within 25:00 for Tide Runner — no-hint takes precedence. The tide fills the archive in 45 minutes.</p>
   <button class="bigbtn" id="btn-start" style="font-size:19px;padding:14px">🔑 Begin the escape</button>
 </div></div>
 
@@ -290,6 +290,7 @@ function useRelic(){
 }
 function hint(){
   if(S.over)return;const i=S.room,L=S.locks[i],d=roomData(i);
+  if(L.k&&L.d&&L.r){msg("Keeper: “The door is open, archivist. Walk through.” (no charge)");return;}
   S.hints++;S.roomHinted=true;addScore(-50);
   let t;
   if(!L.k)t=`Keeper: “The plaque reads ☾×${d.counts[0]} ★×${d.counts[1]} ♠×${d.counts[2]} — so the code is ${d.code}.”`;
